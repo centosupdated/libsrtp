@@ -3,7 +3,7 @@
 
 Name:		lib%{shortname}
 Version:	1.4.4
-Release:	10.%{cvsver}%{?dist}
+Release:	11.%{cvsver}%{?dist}
 Summary:	An implementation of the Secure Real-time Transport Protocol (SRTP)
 Group:		System Environment/Libraries
 License:	BSD
@@ -20,6 +20,12 @@ Source2:	config.h
 # Seriously. Who doesn't do shared libs these days?
 # And how does Chromium always manage to find these projects and use them?
 Patch0:		libsrtp-1.4.4-shared.patch
+
+# Security fixes
+Patch100:	libsrtp-global-buffer-overflow.patch
+Patch101:	libsrtp-CVE-2013-2139.patch
+Patch102:	libsrtp-CVE-2015-6360.patch
+
 
 %description
 This package provides an implementation of the Secure Real-time
@@ -39,6 +45,10 @@ developing applications that use %{name}.
 %prep
 %setup -q -n %{shortname}
 %patch0 -p1 -b .shared
+
+%patch100 -p1 -b .global-buffer-overflow
+%patch101 -p1 -b .CVE-2013-2139
+%patch102 -p1 -b .CVE-2015-6360
 
 # Fix end-of-line encoding
 sed -i 's/\r//g' doc/draft-irtf-cfrg-icm-00.txt
@@ -89,6 +99,16 @@ cp -a %{SOURCE2} %{buildroot}%{_includedir}/%{shortname}/config.h
 %{_libdir}/*.so
 
 %changelog
+* Wed Feb 19 2020 Jan Grulich <jgrulich@redhat.com> - 1.4.4-11.20101004cvs
+- Fix global buffer overflow
+  Resolves: bz#1301202
+
+- Fix improper handling of CSRC count and extension header length in RTP header
+  Resolves: bz#1323705
+
+- Fix buffer overflow in application of crypto profiles
+  Resolves: bz#1141897
+
 * Tue Sep 16 2014 Jan Grulich <jgrulich@redhat.com> - 1.4.4-10.20101004cvs
 - Add detection for aarch64
   Resolves: bz#1141907
